@@ -1,0 +1,75 @@
+# =============================================
+# ROOT .gitignore — TEAM-5 Speech Analysis
+# =============================================
+
+# ---- API Keys & Secrets (NEVER commit) ----
+.env
+.env.local
+.env.*.local
+*.env
+
+# ---- Python ----
+__pycache__/
+**/__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+.eggs/
+dist/
+build/
+*.egg
+
+# ---- Virtual Environments ----
+.venv/
+venv/
+env/
+ENV/
+
+# ---- Audio / Binary files ----
+*.wav
+*.mp3
+*.flac
+*.ogg
+*.webm
+*.m4a
+
+# ---- ML Model Caches ----
+.cache/
+models/
+hub/
+torch_cache/
+
+# ---- RAG / Vector Indexes ----
+backend/rag/faiss_index/
+backend/rag/chroma_db/
+*.faiss
+*.pkl
+*.index
+
+# ---- Node / Frontend ----
+node_modules/
+frontend/dist/
+
+# ---- IDE / OS ----
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# ---- Logs / DB ----
+*.log
+logs/
+*.db
+*.sqlite
+*.sqlite3
+
+# ---- Testing ----
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
