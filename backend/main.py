@@ -9,6 +9,7 @@ warnings.filterwarnings("ignore", category=UserWarning, module="torchaudio")
 warnings.filterwarnings("ignore", message=".*torchaudio.*deprecated.*")
 warnings.filterwarnings("ignore", message=".*sox_effects.*")
 
+import sounddevice as sd   # fix: was missing — caused NameError on sd.rec() / sd.wait()
 import soundfile as sf
 import json
 import librosa
@@ -96,12 +97,12 @@ def run_pipeline(audio_file=CLEAN_AUDIO):
     print(f"  Overall Score: {score}")
     print(f"  Confidence Level: {label}")
 
-    # 🔹 Prepare agent input
+    # Prepare agent input
     pipeline_state = {
         "transcript": data["transcript"],
         "audio_features": {
             "speech_rate": results.get("speech_rate", round(wpm)),
-            "pitch_variance": results.get("pitch_variance"),
+            "pitch_variance": results.get("Pitch Variance"),   # fix: key is "Pitch Variance" not "pitch_variance"
             "pause_ratio": results.get(
                 "pause_ratio",
                 round(avg_pause / (wpm / 60) if wpm else 0, 2)
@@ -110,7 +111,7 @@ def run_pipeline(audio_file=CLEAN_AUDIO):
         }
     }
 
-    print("\n🧠 STEP 4: RUNNING AGENTS\n")
+    print("\n🧠 STEP 5: RUNNING AGENTS\n")   # fix: was incorrectly labelled STEP 4
     agent_results = run_agents(pipeline_state)
 
     print("\n📌 Communication Analysis")
@@ -123,10 +124,10 @@ def run_pipeline(audio_file=CLEAN_AUDIO):
     print(json.dumps(agent_results.get("personality_analysis"), indent=2))
 
     # ==================================================
-    # STEP 5: LLM-BASED FINAL AI REPORT
+    # STEP 6: LLM-BASED FINAL AI REPORT
     # ==================================================
     print("\n" + "="*50)
-    print("✨ STEP 5: FINAL AI PERSONALITY REPORT")
+    print("✨ STEP 6: FINAL AI PERSONALITY REPORT")   # fix: was mislabelled STEP 5
     print("="*50 + "\n")
 
     final_report = rag_enhanced_report(agent_results)
@@ -137,7 +138,15 @@ def run_pipeline(audio_file=CLEAN_AUDIO):
     print("✅ PIPELINE COMPLETE!")
     print("="*50 + "\n")
 
-    return pipeline_state
+    # fix: was returning only pipeline_state — missing final_report, scores, agent_results
+    return {
+        "transcript": data["transcript"],
+        "speech_metrics": results,
+        "confidence_score": score,
+        "confidence_label": label,
+        "agent_results": agent_results,
+        "final_report": final_report
+    }
 
 
 if __name__ == "__main__":
@@ -146,7 +155,8 @@ if __name__ == "__main__":
     print("="*50)
 
     try:
-        preprocess_audio()
+        record_audio()
+        preprocess_audio(RAW_AUDIO, CLEAN_AUDIO)   # fix: was called with no args; requires input/output paths
         run_pipeline()
 
     except KeyboardInterrupt:
