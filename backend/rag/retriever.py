@@ -12,7 +12,7 @@ try:
     CHROMA_AVAILABLE = True
 except ImportError:
     CHROMA_AVAILABLE = False
-    print("⚠️ ChromaDB not installed. Install with: pip install chromadb")
+    print("[WARNING] ChromaDB not installed. Install with: pip install chromadb")
 
 from rag.config import (
     CHROMA_PERSIST_DIR, 
@@ -40,7 +40,7 @@ class RAGRetriever:
     def _setup_vector_store(self):
         """Setup ChromaDB vector store with built-in embeddings"""
         if not CHROMA_AVAILABLE:
-            print("⚠️ ChromaDB not available, using fallback retrieval")
+            print("[WARNING] ChromaDB not available, using fallback retrieval")
             return
         
         try:
@@ -58,10 +58,10 @@ class RAGRetriever:
                 self._index_documents()
             
             self._initialized = True
-            print(f"✅ ChromaDB initialized with {self.collection.count()} documents")
+            print(f"[OK] ChromaDB initialized with {self.collection.count()} documents")
             
         except Exception as e:
-            print(f"⚠️ ChromaDB setup failed: {e}")
+            print(f"[WARNING] ChromaDB setup failed: {e}")
             self._initialized = False
     
     def _index_documents(self):
@@ -82,7 +82,7 @@ class RAGRetriever:
             metadatas=metadatas
         )
         
-        print(f"📚 Indexed {len(documents)} knowledge documents")
+        print(f"[INFO] Indexed {len(documents)} knowledge documents")
     
     def retrieve(self, query: str, top_k: int = TOP_K_RESULTS, 
                  category_filter: Optional[str] = None) -> List[Dict]:
@@ -126,7 +126,7 @@ class RAGRetriever:
             return retrieved_docs
             
         except Exception as e:
-            print(f"⚠️ Retrieval error: {e}")
+            print(f"[WARNING] Retrieval error: {e}")
             return self._fallback_retrieve(query, top_k, category_filter)
     
     def _fallback_retrieve(self, query: str, top_k: int, 

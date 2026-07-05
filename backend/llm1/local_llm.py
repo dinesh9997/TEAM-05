@@ -54,10 +54,10 @@ def get_llm():
         if hasattr(test_response, "content"):
             _ = test_response.content
 
-        print(f"✅ NVIDIA NIM ({LLM_MODEL_NAME}) ready for report generation")
+        print(f"[OK] NVIDIA NIM ({LLM_MODEL_NAME}) ready for report generation")
         return llm
 
     except Exception as e:
-        print(f"⚠️  NVIDIA API not available: {e}")
+        print(f"[WARNING] NVIDIA API not available: {e}")
         print("   Using stub LLM for testing...")
         return _StubLLM()
