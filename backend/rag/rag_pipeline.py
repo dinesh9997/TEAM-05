@@ -60,7 +60,20 @@ def rag_enhanced_report(agent_outputs: dict) -> str:
         agent_outputs=agent_outputs
     )
 
-    report = llm.invoke(prompt)
+    try:
+        response = llm.invoke(prompt)
+        # ChatNVIDIA returns AIMessage with .content attribute — extract plain text
+        if hasattr(response, "content"):
+            report = response.content
+        else:
+            report = str(response)
+    except Exception as e:
+        report = (
+            "⚠️ **Report generation encountered an issue**\n\n"
+            f"Error: {str(e)}\n\n"
+            "The analysis was completed but the final report could not be generated. "
+            "Please try again."
+        )
     
     # Validate final report with guardrails
     validated_report = validate_final_report(report)

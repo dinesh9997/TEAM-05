@@ -47,6 +47,7 @@ def get_llm():
             base_url=NVIDIA_BASE_URL,
             temperature=TEMPERATURE,
             max_tokens=MAX_TOKENS,
+            timeout=300,   # 5 min — default 60s times out on long audio transcripts
         )
 
         # Quick test to verify the API key works

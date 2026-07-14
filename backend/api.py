@@ -116,19 +116,42 @@ async def analyze_audio(file: UploadFile = File(...)):
         with open(raw_path, "wb") as buffer:
             shutil.copyfileobj(file.file, buffer)
 
-        logger.info(f"Audio saved: {raw_path} ({os.path.getsize(raw_path)} bytes)")
+        file_size = os.path.getsize(raw_path)
+        logger.info(f"Audio saved: {raw_path} ({file_size} bytes)")
+
+        if file_size == 0:
+            raise HTTPException(status_code=400, detail="Uploaded audio file is empty")
 
         # Always convert to a proper WAV so every pipeline component can read it
         wav_path = os.path.join(UPLOAD_DIR, f"{uuid.uuid4()}.wav")
-        convert_to_wav(raw_path, wav_path)
+        try:
+            convert_to_wav(raw_path, wav_path)
+        except Exception as e:
+            logger.error(f"Audio conversion failed: {e}")
+            raise HTTPException(
+                status_code=400,
+                detail=f"Could not process audio file: {str(e)}"
+            )
 
         # Run the analysis pipeline on the converted WAV
-        result = run_pipeline(wav_path)
+        try:
+            result = run_pipeline(wav_path)
+        except Exception as e:
+            logger.error("Pipeline failed with exception:")
+            logger.error(traceback.format_exc())
+            raise HTTPException(
+                status_code=500,
+                detail=f"Analysis pipeline error: {str(e)}"
+            )
+
         return result
+
+    except HTTPException:
+        raise  # Re-raise HTTP exceptions as-is
 
     except Exception as e:
         # Log the full traceback so we can debug
-        logger.error("Pipeline failed with exception:")
+        logger.error("Unexpected error in /analyze:")
         logger.error(traceback.format_exc())
         raise HTTPException(status_code=500, detail=f"Analysis failed: {str(e)}")
 
@@ -140,3 +163,4 @@ async def analyze_audio(file: UploadFile = File(...)):
                     os.remove(path)
                 except OSError:
                     pass
+

@@ -4,8 +4,12 @@ Uses NVIDIA NIM API (meta/llama-3.1-70b-instruct) via langchain-nvidia-ai-endpoi
 Falls back to a deterministic stub for testing when the API is unavailable.
 """
 import json
+import time
+import logging
 
 from llm1.llm_config import LLM_MODEL_NAME, TEMPERATURE, MAX_TOKENS, NVIDIA_API_KEY, NVIDIA_BASE_URL
+
+logger = logging.getLogger(__name__)
 
 
 class _StubLLM:
@@ -91,6 +95,7 @@ class _LazyNvidiaLLM:
                     base_url=NVIDIA_BASE_URL,
                     temperature=TEMPERATURE,
                     max_tokens=MAX_TOKENS,
+                    timeout=300,   # 5 min timeout to handle longer audio
                 )
 
                 # Test connection
@@ -107,11 +112,23 @@ class _LazyNvidiaLLM:
 
     def invoke(self, prompt: str) -> str:
         llm = self._get_llm()
-        response = llm.invoke(prompt)
-        # ChatNVIDIA returns AIMessage — extract text content
-        if hasattr(response, "content"):
-            return response.content
-        return str(response)
+        # Retry with exponential backoff for transient API errors
+        max_retries = 3
+        for attempt in range(max_retries):
+            try:
+                response = llm.invoke(prompt)
+                # ChatNVIDIA returns AIMessage — extract text content
+                if hasattr(response, "content"):
+                    return response.content
+                return str(response)
+            except Exception as e:
+                if attempt < max_retries - 1:
+                    wait_time = 2 ** attempt  # 1s, 2s, 4s
+                    logger.warning(f"LLM call attempt {attempt+1} failed: {e}. Retrying in {wait_time}s...")
+                    time.sleep(wait_time)
+                else:
+                    logger.error(f"LLM call failed after {max_retries} attempts: {e}")
+                    raise
 
 
 # Export lazy-loading LLM instance
