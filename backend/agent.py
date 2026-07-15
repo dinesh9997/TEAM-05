@@ -1,10 +1,11 @@
 """Agent orchestrator.
 
-Provides `run_agents(state)` which sequentially calls all agents in `/agents`
-and returns a combined analysis dictionary.
+Provides `run_agents(state)` which runs communication & confidence agents
+in parallel, then personality agent, and returns a combined analysis dictionary.
 """
 
 import json
+from concurrent.futures import ThreadPoolExecutor
 from agents.communication_agent import communication_agent
 from agents.confidence_agent import confidence_agent
 from agents.personality_agent import personality_agent
@@ -21,7 +22,11 @@ except ImportError:
 
 
 def run_agents(state, run_evals: bool = False, refine_outputs: bool = False):
-    """Run communication, confidence, and personality agents in sequence.
+    """Run communication, confidence, and personality agents.
+
+    Communication and confidence agents run in **parallel** (they are
+    independent — both only need `transcript` + `audio_features`).
+    Personality agent runs after both complete since it depends on their outputs.
 
     Args:
         state (dict): Pipeline output with `transcript` and `audio_features` keys.
@@ -36,11 +41,21 @@ def run_agents(state, run_evals: bool = False, refine_outputs: bool = False):
     """
     try:
         evaluations = {} if run_evals and EVALS_AVAILABLE else None
-        
-        # Communication analysis (needs transcript + audio features)
-        comm_res = communication_agent(state)
+
+        # ── Phase 1: Run communication & confidence agents in PARALLEL ──
+        # Both agents only need the base state (transcript + audio_features),
+        # so they can safely run at the same time.
+        with ThreadPoolExecutor(max_workers=2) as executor:
+            comm_future = executor.submit(communication_agent, state)
+            conf_future = executor.submit(confidence_agent, state)
+
+            comm_res = comm_future.result()
+            conf_res = conf_future.result()
+
         comm = comm_res.get("communication_analysis") if isinstance(comm_res, dict) else None
-        
+        conf = conf_res.get("confidence_emotion_analysis") if isinstance(conf_res, dict) else None
+
+        # Run evaluations on parallel results (if enabled)
         if evaluations is not None and comm:
             evaluations["communication"] = evaluate_agent(
                 comm, "communication",
@@ -48,15 +63,6 @@ def run_agents(state, run_evals: bool = False, refine_outputs: bool = False):
                  "speech_rate": state.get("audio_features", {}).get("speech_rate")}
             )
 
-        # Attach intermediate result for downstream agents
-        state_with_comm = dict(state)
-        if comm is not None:
-            state_with_comm["communication_analysis"] = comm
-
-        # Confidence & emotion analysis
-        conf_res = confidence_agent(state_with_comm)
-        conf = conf_res.get("confidence_emotion_analysis") if isinstance(conf_res, dict) else None
-        
         if evaluations is not None and conf:
             evaluations["confidence"] = evaluate_agent(
                 conf, "confidence",
@@ -64,12 +70,13 @@ def run_agents(state, run_evals: bool = False, refine_outputs: bool = False):
                  "energy_level": state.get("audio_features", {}).get("energy_level")}
             )
 
-        # Attach confidence for personality agent
-        state_with_comm_conf = dict(state_with_comm)
+        # ── Phase 2: Personality agent (depends on both results) ──
+        state_with_comm_conf = dict(state)
+        if comm is not None:
+            state_with_comm_conf["communication_analysis"] = comm
         if conf is not None:
             state_with_comm_conf["confidence_emotion_analysis"] = conf
 
-        # Personality mapping
         person_res = personality_agent(state_with_comm_conf)
         person = person_res.get("personality_analysis") if isinstance(person_res, dict) else None
         
@@ -79,6 +86,7 @@ def run_agents(state, run_evals: bool = False, refine_outputs: bool = False):
                 {"communication_analysis": comm, "confidence_analysis": conf}
             )
 
+        # ── Combine results ──
         combined = {}
         if comm is not None:
             combined["communication_analysis"] = comm
