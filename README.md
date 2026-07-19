@@ -1,11 +1,16 @@
-# 🎙️ TEAM-5 Speech Analysis Pipeline
+# 🎙️ TEAM-5 — Speech Personality Analysis Pipeline
 
 [![Python 3.8+](https://img.shields.io/badge/python-3.8+-blue.svg)](https://www.python.org/downloads/)
-[![FastAPI](https://img.shields.io/badge/FastAPI-0.95+-green.svg)](https://fastapi.tiangolo.com/)
-[![React](https://img.shields.io/badge/React-19.2+-61DAFB.svg)](https://reactjs.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-2.0-green.svg)](https://fastapi.tiangolo.com/)
+[![React 19](https://img.shields.io/badge/React-19.2-61DAFB.svg)](https://reactjs.org/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6.svg)](https://www.typescriptlang.org/)
+[![Vite](https://img.shields.io/badge/Vite-7.x-646CFF.svg)](https://vitejs.dev/)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![NVIDIA NIM](https://img.shields.io/badge/NVIDIA_NIM-LLaMA_3.1_70B-76B900.svg)](https://build.nvidia.com/)
 
-An advanced AI-powered speech analysis system that provides real-time personality insights and communication feedback using NVIDIA NIM API, RAG, and multi-agent AI architecture.
+> An advanced AI-powered speech analysis system that delivers real-time **personality insights** and **communication feedback** using NVIDIA NIM, RAG (Retrieval-Augmented Generation), and a multi-agent AI architecture.
+
+---
 
 ## 📋 Table of Contents
 
@@ -25,233 +30,225 @@ An advanced AI-powered speech analysis system that provides real-time personalit
 - [Contributing](#contributing)
 - [License](#license)
 
+---
+
 ## 🌟 Overview
 
-TEAM-5 is a comprehensive speech analysis pipeline that combines state-of-the-art speech processing, natural language understanding, and multi-agent AI systems to provide detailed personality insights and communication analysis. The system uses NVIDIA NIM API (meta/llama-3.1-70b-instruct) and Retrieval-Augmented Generation (RAG) to deliver personalized, actionable feedback.
+**TEAM-5** is a full-stack speech analysis pipeline that combines:
+- 🎤 **Faster-Whisper** for high-accuracy speech-to-text
+- 🔬 **Acoustic feature extraction** (pitch, energy, pauses, speech rate)
+- 🤖 **Multi-agent AI system** powered by NVIDIA NIM (meta/llama-3.1-70b-instruct)
+- 📚 **RAG with ChromaDB** for knowledge-augmented personality insights
+- 🛡️ **Guardrails AI** for input/output safety validation
+- 📊 **LangChain Evaluators** for quality assurance
 
-### Key Capabilities
+Users can upload audio (any common format: WAV, WebM, MP3, OGG) via the **React + TypeScript** frontend, and receive structured analysis covering communication clarity, emotional confidence, and personality traits — along with actionable improvement tips.
 
-- **Real-time Speech Analysis**: Process audio through advanced speech-to-text and acoustic feature extraction
-- **Multi-Agent AI System**: Specialized agents for communication, confidence, and personality analysis
-- **RAG-Enhanced Reports**: Knowledge-augmented insights using vector database retrieval
-- **Quality Assurance**: Built-in evaluation framework using LangChain evaluators
-- **Full-Stack Solution**: FastAPI backend + React frontend for seamless user experience
+---
 
 ## ✨ Features
 
-### Backend Features
-- 🎤 **Audio Recording & Processing**: Multi-format audio support with noise reduction
-- 📝 **Speech-to-Text**: High-accuracy transcription using Faster-Whisper
-- 📊 **Acoustic Analysis**: Comprehensive feature extraction (pitch, energy, pauses, speech rate)
-- 🧠 **Multi-Agent AI**: Specialized agents for different analysis aspects
-- 🔍 **RAG System**: ChromaDB-powered knowledge retrieval
-- 🛡️ **Guardrails AI**: Input/output validation and safety checks
-- 📈 **Evaluation Framework**: Quality assessment using LangChain evaluators
-- 🚀 **REST API**: FastAPI-powered endpoints for frontend integration
+### Backend
+| Feature | Details |
+|---|---|
+| 🎤 Audio Ingestion | Multi-format support (WebM, WAV, MP3, OGG); auto-converted to 16-bit PCM WAV via PyAV |
+| 📝 Speech-to-Text | High-accuracy transcription using **Faster-Whisper** |
+| 📊 Acoustic Analysis | Pitch variance, energy level, speech rate, pause ratio |
+| 🧠 Multi-Agent System | Communication, Confidence, and Personality agents run in parallel (ThreadPoolExecutor) |
+| 🔍 RAG System | ChromaDB + `all-MiniLM-L6-v2` embeddings for expert knowledge retrieval |
+| 🛡️ Guardrails AI | Input/output validation and safety checks |
+| 📈 Evaluation Framework | LangChain-based quality assessment with optional refinement loop |
+| 🚀 REST API | FastAPI v2.0 with CORS, health check, and auto-generated docs |
 
-### Frontend Features
-- ⚡ **React + TypeScript**: Modern, type-safe UI development
-- 🎨 **Responsive Design**: Works on desktop and mobile devices
-- 📤 **File Upload**: Support for various audio formats
-- 📊 **Results Visualization**: Interactive display of analysis results
-- ⏱️ **Real-time Feedback**: Instant processing status updates
+### Frontend
+| Feature | Details |
+|---|---|
+| ⚡ React 19 + TypeScript | Modern, type-safe UI with Vite 7 build tooling |
+| 🎨 UI Components | Radix UI primitives + Tailwind CSS v4 |
+| 📤 Audio Upload | Drag-and-drop or file picker for any audio format |
+| 📊 Results Visualization | Tabbed display of transcript, acoustic features, and agent analyses |
+| ⏱️ Real-time Feedback | Live processing status updates |
+| 📱 Responsive Design | Works across desktop and mobile devices |
+
+---
 
 ## 🏗️ Architecture
 
 ```
-┌─────────────────────────────────────────────────────────────┐
-│                         Frontend                             │
-│                    (React + TypeScript)                      │
-│                 Vite Dev Server / Build                      │
-└────────────────────────┬────────────────────────────────────┘
-                         │ HTTP/REST API
-                         │
-┌────────────────────────▼────────────────────────────────────┐
-│                      Backend API                             │
-│                     (FastAPI + Uvicorn)                      │
-├──────────────────────────────────────────────────────────────┤
-│                    Speech Processing Pipeline                │
-│  ┌──────────┐  ┌───────────┐  ┌──────────┐  ┌────────────┐ │
-│  │  Audio   │→ │  Speech   │→ │  Feature │→ │   Multi-   │ │
-│  │ Recording│  │  to Text  │  │Extraction│  │Agent System│ │
-│  └──────────┘  └───────────┘  └──────────┘  └─────┬──────┘ │
-│                                                      │        │
-│  ┌──────────────────────────────────────────────────▼──────┐ │
-│  │           RAG System (ChromaDB + Embeddings)          │ │
-│  │  - Communication Knowledge    - Confidence Psychology  │ │
-│  │  - Personality Traits         - Improvement Tips       │ │
-│  └────────────────────────────────────────────────────────┘ │
-│                                                               │
-│  ┌────────────────────────────────────────────────────────┐ │
-│  │           Evaluation & Guardrails                      │ │
-│  │  - LangChain Evaluators  - Input/Output Validation    │ │
-│  └────────────────────────────────────────────────────────┘ │
-└───────────────────────────────────────────────────────────────┘
-                         │
-                         ▼
-              ┌────────────────────┐
-              │    NVIDIA NIM      │
-              │   Cloud LLM API   │
-              │(llama-3.1-70b)    │
-              └────────────────────┘
+┌──────────────────────────────────────────────────────────┐
+│                     Frontend (React 19 + Vite)           │
+│         Radix UI  ·  TypeScript  ·  Tailwind CSS v4      │
+└─────────────────────────┬────────────────────────────────┘
+                          │ HTTP / REST
+                          ▼
+┌──────────────────────────────────────────────────────────┐
+│               Backend API  (FastAPI 2.0 + Uvicorn)       │
+├──────────────────────────────────────────────────────────┤
+│                   Speech Processing Pipeline              │
+│                                                          │
+│  [Audio Upload] → [PyAV Conversion] → [Preprocessing]   │
+│        ↓                                                 │
+│  [Faster-Whisper STT] → [Acoustic Feature Extraction]   │
+│        ↓                                                 │
+│  ┌─────────────────────────────────────┐                │
+│  │       Multi-Agent System            │                │
+│  │  ┌─────────────┐ ┌───────────────┐ │                │
+│  │  │Communication│ │  Confidence   │ │  ← parallel    │
+│  │  │   Agent     │ │    Agent      │ │                │
+│  │  └─────────────┘ └───────────────┘ │                │
+│  │           ↓ combined ↓             │                │
+│  │  ┌──────────────────────────────┐  │                │
+│  │  │      Personality Agent       │  │                │
+│  │  └──────────────────────────────┘  │                │
+│  └─────────────────────────────────────┘                │
+│        ↓                                                 │
+│  [RAG Retrieval (ChromaDB)] → [Report Generator]        │
+│  [Guardrails Validation]    → [LangChain Evaluation]    │
+└───────────────────────────────────────────────────────────┘
+                          │
+                          ▼
+              ┌──────────────────────┐
+              │    NVIDIA NIM API    │
+              │  meta/llama-3.1-70b  │
+              └──────────────────────┘
 ```
 
-### Component Breakdown
+### Agent Breakdown
 
-1. **Speech Processing**: Audio recording, preprocessing, and transcription
-2. **Feature Extraction**: Acoustic analysis (openSMILE, PyAnnote)
-3. **Multi-Agent System**: 
-   - Communication Agent: Analyzes clarity, fluency, structure
-   - Confidence Agent: Evaluates vocal confidence and emotional tone
-   - Personality Agent: Maps communication patterns to personality traits
-4. **RAG System**: Retrieves relevant expert knowledge for enhanced insights
-5. **Report Generation**: LLM-powered personalized feedback reports
-6. **Evaluation Framework**: Quality assessment and validation
+| Agent | Responsibility |
+|---|---|
+| **Communication Agent** | Analyzes clarity, fluency, vocabulary, and structural coherence |
+| **Confidence Agent** | Evaluates vocal confidence, energy, and emotional tone |
+| **Personality Agent** | Maps communication + confidence patterns to personality traits |
+
+> Communication and Confidence agents run **concurrently** via `ThreadPoolExecutor`. Personality agent runs after both complete.
+
+---
 
 ## 💻 System Requirements
 
-### Minimum Requirements
-- **OS**: Linux, macOS, or Windows 10+
-- **Python**: 3.8 or higher
-- **RAM**: 8GB (16GB recommended)
-- **Storage**: ~5GB for models and dependencies
-- **Node.js**: 18.x or higher (for frontend)
-- **Microphone**: Required for audio recording
+### Minimum
+| Requirement | Minimum |
+|---|---|
+| OS | Linux, macOS, or Windows 10+ |
+| Python | 3.8+ |
+| Node.js | 18.x+ |
+| RAM | 8 GB |
+| Storage | ~5 GB (models + deps) |
+| Microphone | Required for live recording |
 
-### Recommended Requirements
-- **RAM**: 16GB or more
-- **GPU**: CUDA-compatible GPU (optional, for faster inference)
-- **Storage**: SSD with 10GB+ free space
+### Recommended
+- **RAM**: 16 GB+
+- **GPU**: CUDA-compatible (optional, speeds up Whisper inference)
+- **Storage**: SSD with 10 GB+ free
+
+---
 
 ## 🚀 Quick Start
 
-### Option 1: Full Stack Development
-
 ```bash
-# Clone the repository
-git clone https://github.com/GSMPRANEETH/TEAM-5.git
-cd TEAM-5
+# 1. Clone the repository
+git clone https://github.com/dinesh9997/TEAM-05.git
+cd TEAM-05
 
-# Backend setup
+# 2. Backend setup
 cd backend
 python -m venv venv
-source venv/bin/activate  # Windows: venv\Scripts\activate
+# Linux/macOS:
+source venv/bin/activate
+# Windows:
+venv\Scripts\activate
+
 pip install -r requirements.txt
 
-# Configure NVIDIA NIM API key (get at https://build.nvidia.com/)
+# 3. Configure environment
 cp .env.example .env
 # Edit .env and add your NVIDIA_API_KEY
 
-# Start backend API
+# 4. Start backend
 uvicorn api:app --reload --port 8000
 
-# In a new terminal - Frontend setup
+# 5. In a NEW terminal — Frontend
 cd ../frontend
 npm install
 npm run dev
 ```
 
-### Option 2: Backend Only
+- **Backend API**: http://localhost:8000
+- **Frontend UI**: http://localhost:5173
+- **API Docs**: http://localhost:8000/docs
 
-```bash
-cd backend
-python -m venv venv
-source venv/bin/activate
-pip install -r requirements.txt
-python main.py  # Run standalone pipeline
-```
+---
 
 ## 📦 Installation
 
 ### 1. Clone Repository
 
 ```bash
-git clone https://github.com/GSMPRANEETH/TEAM-5.git
-cd TEAM-5
+git clone https://github.com/dinesh9997/TEAM-05.git
+cd TEAM-05
 ```
 
 ### 2. Backend Setup
-
-#### Create Virtual Environment
 
 ```bash
 cd backend
 python -m venv venv
 
-# Activate virtual environment
-# Linux/macOS:
+# Activate (Linux/macOS)
 source venv/bin/activate
-# Windows:
+
+# Activate (Windows)
 venv\Scripts\activate
-```
 
-#### Install Dependencies
-
-```bash
 pip install -r requirements.txt
 ```
 
-### 3. Configure NVIDIA NIM API (Required for LLM)
+### 3. Configure NVIDIA NIM API Key
 
-The project uses NVIDIA NIM API (meta/llama-3.1-70b-instruct) for AI inference.
+Get a **free** API key at [build.nvidia.com](https://build.nvidia.com/):
 
-**Get Your API Key:**
-1. Visit [NVIDIA Build](https://build.nvidia.com/)
-2. Sign in with your NVIDIA account
-3. Generate an API Key
-4. Copy the generated key
-
-**Configure the API Key:**
 ```bash
-cd backend
 cp .env.example .env
+# Open .env and set:
+# NVIDIA_API_KEY=your_actual_api_key_here
 ```
 
-Edit `backend/.env` and set your NVIDIA API key:
-```
-NVIDIA_API_KEY=your_actual_api_key_here
+Optionally override defaults in `.env`:
+
+```env
+NVIDIA_API_KEY=your_key_here
+NVIDIA_MODEL_NAME=meta/llama-3.1-70b-instruct   # default
+LLM_TEMPERATURE=0.3                              # 0.0–1.0
+LLM_MAX_TOKENS=1024
 ```
 
-### 4. Frontend Setup (Optional)
+### 4. Frontend Setup
 
 ```bash
 cd ../frontend
 npm install
 ```
 
-### 5. Configuration
-
-Edit backend configuration files as needed:
-
-- `backend/llm1/llm_config.py` - LLM settings (model, temperature, max tokens)
-- `backend/rag/config.py` - RAG system configuration
-- `backend/evals/eval_config.py` - Evaluation criteria
+---
 
 ## 🎯 Usage
 
-### Running the Full Stack
-
-#### Start Backend API
+### Full Stack
 
 ```bash
-cd backend
-source venv/bin/activate
+# Terminal 1 — Backend
+cd backend && source venv/bin/activate
 uvicorn api:app --reload --port 8000
-```
 
-API will be available at: `http://localhost:8000`
-API docs: `http://localhost:8000/docs`
-
-#### Start Frontend
-
-```bash
+# Terminal 2 — Frontend
 cd frontend
 npm run dev
 ```
 
-Frontend will be available at: `http://localhost:5173`
+Open http://localhost:5173, upload an audio file, and view your personality analysis report.
 
-### Running Backend Standalone
+### Backend Standalone (no frontend)
 
 ```bash
 cd backend
@@ -259,323 +256,351 @@ python main.py
 ```
 
 This will:
-1. Record 45 seconds of audio
-2. Process and analyze speech
-3. Generate comprehensive report
-4. Display results in terminal
+1. Record ~45 seconds of audio via microphone
+2. Process and transcribe speech
+3. Run the multi-agent analysis pipeline
+4. Print a comprehensive report in the terminal
 
-### Using the API
+### Using the API Directly
 
 ```python
 import requests
 
-# Upload audio file
 with open("audio.wav", "rb") as f:
     response = requests.post(
         "http://localhost:8000/analyze",
-        files={"file": f}
+        files={"file": ("audio.wav", f, "audio/wav")}
     )
 
 result = response.json()
-print(result)
+print(result["final_report"])
 ```
 
-### Running Tests
-
-```bash
-cd backend
-
-# Test LLM connection
-python test_llm_step5.py
-
-# Test RAG system
-python test_rag.py
-
-# Run evaluations
-python -m evals.test_evals
-```
+---
 
 ## 📁 Project Structure
 
 ```
-TEAM-5/
-├── backend/                      # Python backend
-│   ├── api.py                   # FastAPI application
-│   ├── main.py                  # Standalone pipeline
-│   ├── link.py                  # Pipeline orchestration
-│   ├── requirements.txt         # Python dependencies
-│   ├── README.md                # Backend documentation
+TEAM-05/
+├── backend/                        # Python backend
+│   ├── api.py                      # FastAPI app (v2.0) — REST endpoints
+│   ├── main.py                     # Standalone pipeline (mic recording)
+│   ├── link.py                     # Pipeline orchestrator (run_pipeline)
+│   ├── agent.py                    # Agent orchestrator (run_agents)
+│   ├── pipeline.py                 # Pipeline helper
+│   ├── llm_helper.py               # LLM utility helpers
+│   ├── guardrails_config.py        # Guardrails AI validation
+│   ├── speech_to_text.py           # Faster-Whisper transcription
+│   ├── speech_features.py          # Acoustic feature extraction
+│   ├── record_audio.py             # Microphone recording
+│   ├── preprocess_audio.py         # Audio normalization/denoising
+│   ├── requirements.txt            # Python dependencies
+│   ├── .env.example                # Environment variable template
 │   │
-│   ├── agents/                  # Multi-agent system
-│   │   ├── communication_agent.py
-│   │   ├── confidence_agent.py
-│   │   └── personality_agent.py
+│   ├── agents/                     # Multi-agent system
+│   │   ├── communication_agent.py  # Clarity, fluency, structure
+│   │   ├── confidence_agent.py     # Vocal confidence & emotion
+│   │   └── personality_agent.py    # Personality trait mapping
 │   │
-│   ├── llm/                     # LLM wrapper (agents)
+│   ├── llm/                        # LLM wrapper (agents)
 │   │   └── local_llm.py
 │   │
-│   ├── llm1/                    # LLM config & reporting
+│   ├── llm1/                       # LLM config & report generation
 │   │   ├── llm_config.py
 │   │   ├── local_llm.py
 │   │   ├── prompt_templates.py
 │   │   └── report_generator.py
 │   │
-│   ├── rag/                     # RAG system
-│   │   ├── config.py
+│   ├── rag/                        # RAG system
+│   │   ├── config.py               # ChromaDB settings
 │   │   ├── retriever.py
 │   │   ├── knowledge_base.py
 │   │   ├── rag_pipeline.py
-│   │   └── documents/
+│   │   └── documents/              # Knowledge documents
 │   │
-│   ├── evals/                   # Evaluation framework
+│   ├── evals/                      # Evaluation framework
 │   │   ├── eval_config.py
 │   │   ├── eval_runner.py
 │   │   ├── eval_refinement.py
 │   │   └── test_evals.py
 │   │
-│   ├── utils/                   # Utilities
-│   │   ├── parser.py
-│   │   ├── audio_loader.py
-│   │   └── feature_scoring.py
-│   │
-│   ├── speech_to_text.py        # Whisper transcription
-│   ├── speech_features.py       # Acoustic analysis
-│   ├── record_audio.py          # Audio recording
-│   ├── preprocess_audio.py      # Audio preprocessing
-│   ├── guardrails_config.py     # Safety & validation
-│   └── agent.py                 # Agent orchestrator
+│   └── utils/                      # Shared utilities
+│       ├── audio_loader.py
+│       ├── parser.py
+│       └── feature_scoring.py
 │
-├── frontend/                     # React frontend
-│   ├── src/                     # Source code
-│   │   ├── App.tsx
-│   │   └── components/
-│   ├── public/                  # Static assets
+├── frontend/                       # React frontend
+│   ├── src/
+│   │   ├── App.tsx                 # Root component
+│   │   └── components/             # UI components (Radix UI)
+│   ├── index.html
 │   ├── package.json
 │   ├── vite.config.ts
-│   └── README.md
+│   ├── tailwind.config.js
+│   └── tsconfig.json
 │
-└── README.md                     # This file
+├── .gitignore
+└── README.md                       # This file
 ```
+
+---
 
 ## 📚 API Documentation
 
-### Endpoints
+When the backend is running, interactive docs are available at:
+- **Swagger UI**: http://localhost:8000/docs
+- **ReDoc**: http://localhost:8000/redoc
 
-#### `POST /analyze`
-Analyze uploaded audio file.
+### `GET /health`
+
+Check backend readiness and NVIDIA NIM configuration.
+
+**Response:**
+```json
+{
+  "status": "healthy",
+  "llm_provider": "nvidia-nim",
+  "nvidia_configured": true,
+  "model": "meta/llama-3.1-70b-instruct"
+}
+```
+
+### `POST /analyze`
+
+Upload an audio file for full analysis.
 
 **Request:**
 ```http
 POST /analyze HTTP/1.1
 Content-Type: multipart/form-data
 
-file: <audio_file>
+file: <audio_file>   (WAV, WebM, MP3, OGG, etc.)
 ```
 
 **Response:**
 ```json
 {
-  "transcript": "...",
-  "audio_features": { ... },
+  "transcript": "I am confident in my ability to...",
+  "audio_features": {
+    "speech_rate": 130,
+    "pitch_variance": 22.5,
+    "pause_ratio": 0.18,
+    "energy_level": "medium-high"
+  },
   "communication_analysis": { ... },
   "confidence_emotion_analysis": { ... },
   "personality_analysis": { ... },
-  "final_report": "..."
+  "final_report": "Detailed personalized feedback..."
 }
 ```
 
-### Interactive API Docs
+> Audio files are automatically converted to 16-bit PCM WAV internally, so any common format is accepted.
 
-When the backend is running, visit:
-- Swagger UI: `http://localhost:8000/docs`
-- ReDoc: `http://localhost:8000/redoc`
+---
 
 ## ⚙️ Configuration
 
-### LLM Configuration (`backend/llm1/llm_config.py`)
+### LLM — `backend/llm1/llm_config.py`
 
-Configured via environment variables in `backend/.env`:
-```bash
-NVIDIA_API_KEY=your_key_here                      # Required
-NVIDIA_MODEL_NAME=meta/llama-3.1-70b-instruct     # Model to use
-LLM_TEMPERATURE=0.3                                # Creativity (0.0-1.0)
-LLM_MAX_TOKENS=1024                                # Max response length
-```
+Configured via `backend/.env`:
 
-### RAG Configuration (`backend/rag/config.py`)
+| Variable | Default | Description |
+|---|---|---|
+| `NVIDIA_API_KEY` | *(required)* | Your NVIDIA NIM API key |
+| `NVIDIA_MODEL_NAME` | `meta/llama-3.1-70b-instruct` | LLM model to use |
+| `LLM_TEMPERATURE` | `0.3` | Response creativity (0.0–1.0) |
+| `LLM_MAX_TOKENS` | `1024` | Max response length |
 
-```python
-CHROMA_PERSIST_DIR = "./chroma_db"  # Vector DB storage
-TOP_K_RESULTS = 3                    # Documents to retrieve
-```
+### RAG — `backend/rag/config.py`
 
-### Recording Configuration (`backend/main.py`)
+| Setting | Default | Description |
+|---|---|---|
+| `CHROMA_PERSIST_DIR` | `./rag/chroma_db` | Vector DB storage path |
+| `COLLECTION_NAME` | `speech_analysis_knowledge` | ChromaDB collection |
+| `TOP_K_RESULTS` | `3` | Documents retrieved per query |
+| `CHUNK_SIZE` | `500` | Text chunk size |
+| `CHUNK_OVERLAP` | `50` | Chunk overlap |
 
-```python
-DURATION = 45        # Recording duration (seconds)
-SAMPLE_RATE = 16000  # Required for Whisper
-CHANNELS = 1         # Mono audio
-```
+### Recording — `backend/main.py`
+
+| Setting | Default |
+|---|---|
+| `DURATION` | 45 seconds |
+| `SAMPLE_RATE` | 16000 Hz |
+| `CHANNELS` | 1 (mono) |
+
+---
 
 ## 🛠️ Development
 
-### Backend Development
+### Backend
 
 ```bash
 cd backend
-source venv/bin/activate
+source venv/bin/activate   # or venv\Scripts\activate on Windows
 
-# Run with auto-reload
-uvicorn api:app --reload
+# Dev server with hot reload
+uvicorn api:app --reload --port 8000
+
+# Code quality
+black .
+flake8 .
 
 # Run tests
 python -m pytest
-
-# Format code
-black .
-flake8 .
 ```
 
-### Frontend Development
+### Frontend
 
 ```bash
 cd frontend
 
-# Development server
-npm run dev
-
-# Build for production
-npm run build
-
-# Preview production build
-npm run preview
-
-# Lint
-npm run lint
+npm run dev       # Development server (http://localhost:5173)
+npm run build     # Production build
+npm run preview   # Preview production build
+npm run lint      # ESLint check
 ```
+
+---
 
 ## 🧪 Testing & Evaluation
 
-### Built-in Evaluations
-
-The system includes a comprehensive evaluation framework:
+### Built-in Evaluation Suite
 
 ```bash
 cd backend
 python -m evals.test_evals
 ```
 
-**Evaluation Criteria:**
+**Criteria evaluated:**
 - Helpfulness, Relevance, Coherence
 - Actionability, Specificity, Accuracy
 - Completeness, Constructiveness
 
-### Manual Testing
+### Manual Tests
 
 ```bash
-# Test LLM connection
+# Test NVIDIA NIM LLM connection
 python test_llm_step5.py
 
-# Test RAG retrieval
+# Test RAG retrieval pipeline
 python test_rag.py
 
-# Test full pipeline
+# Run full standalone pipeline
 python main.py
 ```
 
+---
+
 ## 🔧 Troubleshooting
 
-### NVIDIA NIM API Issues
+### `NVIDIA_API_KEY not set`
 
-**Error:** `NVIDIA_API_KEY not set`
+1. Get a free key at [build.nvidia.com](https://build.nvidia.com/)
+2. `cp backend/.env.example backend/.env`
+3. Add your key to `NVIDIA_API_KEY=...`
+4. Restart the backend
 
-**Solution:**
-1. Get your API key at [build.nvidia.com](https://build.nvidia.com/)
-2. Copy `.env.example` to `.env`: `cp .env.example .env`
-3. Add your API key to `backend/.env`
-4. Restart the backend server
+### `NVIDIA API not available`
 
-**Error:** `NVIDIA API not available`
+- Verify the key is valid and not expired
+- Check your internet connection
+- Review [NVIDIA Build platform status](https://status.build.nvidia.com/)
 
-**Solution:**
-1. Check your API key is valid
-2. Verify internet connection
-3. Check NVIDIA Build platform for API status
+### Import Errors / Missing Packages
 
-### Import Errors
-
-**Solution:**
 ```bash
-# Ensure virtual environment is activated
-source venv/bin/activate  # or venv\Scripts\activate
+# Ensure virtual environment is active
+source venv/bin/activate  # venv\Scripts\activate on Windows
 
-# Reinstall dependencies
+# Reinstall all dependencies
 pip install -r requirements.txt
+```
+
+### ChromaDB / Vector DB Issues
+
+```bash
+# Clear the vector database and reinitialize
+rm -rf backend/rag/chroma_db/
+# Restart the backend — it will rebuild on next run
 ```
 
 ### Memory Issues
 
-**Solution:**
-- Use smaller LLM model
-- Reduce `MAX_TOKENS` in configuration
-- Close other applications
-- Upgrade to 16GB+ RAM
+- Reduce `LLM_MAX_TOKENS` in `.env`
+- Use a smaller NVIDIA NIM model
+- Close memory-heavy applications
+- Upgrade to 16 GB+ RAM for smooth operation
 
-### ChromaDB Issues
+### Audio Conversion Failures
 
-**Solution:**
-```bash
-# Clear database
-rm -rf backend/chroma_db/
+The backend uses **PyAV** to convert all uploaded audio to 16-bit PCM WAV. If conversion fails:
+- Ensure `av` is installed: `pip install av`
+- Check that the uploaded file is a valid, non-empty audio file
 
-# Restart backend
-```
+---
 
 ## 🤝 Contributing
 
 Contributions are welcome! Please follow these steps:
 
 1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
+2. Create a feature branch: `git checkout -b feature/my-feature`
+3. Commit your changes: `git commit -m 'Add my feature'`
+4. Push to the branch: `git push origin feature/my-feature`
 5. Open a Pull Request
 
-### Development Guidelines
+### Guidelines
 
-- Follow PEP 8 for Python code
-- Use TypeScript for frontend code
+- Follow **PEP 8** for Python code
+- Use **TypeScript** strictly for frontend code
 - Add tests for new features
-- Update documentation
+- Update documentation for any API or config changes
+
+---
 
 ## 📄 License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+This project is licensed under the **MIT License** — see the [LICENSE](LICENSE) file for details.
+
+---
 
 ## 🙏 Acknowledgments
 
-- **Faster-Whisper**: OpenAI Whisper implementation
-- **NVIDIA NIM**: Cloud LLM API
-- **LangChain**: LLM application framework
-- **ChromaDB**: Vector database for AI
-- **FastAPI**: Modern Python web framework
-- **React**: UI library
+| Library | Purpose |
+|---|---|
+| [Faster-Whisper](https://github.com/guillaumekln/faster-whisper) | Speech-to-text transcription |
+| [NVIDIA NIM](https://build.nvidia.com/) | Cloud LLM API (LLaMA 3.1 70B) |
+| [LangChain](https://www.langchain.com/) | LLM evaluation framework |
+| [ChromaDB](https://www.trychroma.com/) | Vector database for RAG |
+| [FastAPI](https://fastapi.tiangolo.com/) | Python REST API framework |
+| [PyAV](https://github.com/PyAV-Org/PyAV) | Audio format conversion |
+| [React 19](https://reactjs.org/) | Frontend UI library |
+| [Radix UI](https://www.radix-ui.com/) | Accessible UI primitives |
+| [Vite](https://vitejs.dev/) | Frontend build tooling |
+
+---
 
 ## 📞 Support
 
-For issues and questions:
-- Open an issue on [GitHub](https://github.com/GSMPRANEETH/TEAM-5/issues)
-- Contact: [Project Team]
+- Open an issue on [GitHub](https://github.com/dinesh9997/TEAM-05/issues)
+- Contact the project team through the repository
+
+---
 
 ## 🗺️ Roadmap
 
-- [x] Support for cloud LLM providers (NVIDIA NIM)
-- [ ] Multi-language support
+- [x] NVIDIA NIM cloud LLM integration
+- [x] Multi-agent parallel execution
+- [x] ChromaDB RAG system
+- [x] FastAPI REST backend
+- [x] React 19 + TypeScript frontend
+- [x] Multi-format audio upload (WebM, WAV, MP3, OGG)
 - [ ] Real-time streaming analysis
+- [ ] Multi-language speech support
 - [ ] Advanced visualization dashboards
-- [ ] Mobile app
 - [ ] Docker containerization
-- [x] Cloud deployment ready (NVIDIA NIM API)
+- [ ] Mobile app
 
 ---
 
